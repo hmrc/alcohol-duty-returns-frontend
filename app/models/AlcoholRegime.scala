@@ -25,6 +25,12 @@ enum AlcoholRegime {
 }
 
 object AlcoholRegime {
+
+  given KeyReads[AlcoholRegime] = (key: String) =>
+    fromString(key).fold[JsResult[AlcoholRegime]](JsError(s"$key is not a valid AlcoholRegime"))(JsSuccess(_))
+
+  given KeyWrites[AlcoholRegime] = (alcoholRegime: AlcoholRegime) => alcoholRegime.toString
+
   given format: Format[AlcoholRegime] = new Format[AlcoholRegime] {
     override def reads(json: JsValue): JsResult[AlcoholRegime] = json.validate[String] match {
       case JsSuccess(value, _) =>

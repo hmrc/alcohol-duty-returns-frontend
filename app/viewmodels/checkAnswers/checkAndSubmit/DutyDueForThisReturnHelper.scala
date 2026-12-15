@@ -93,7 +93,7 @@ class DutyDueForThisReturnHelper @Inject() (
 
   private def getDutiesByAlcoholRegime(
     userAnswers: UserAnswers
-  ): EitherT[Future, String, Seq[(AlcoholRegime, AlcoholDuty)]] =   
+  ): EitherT[Future, String, Seq[(AlcoholRegime, AlcoholDuty)]] =
     (userAnswers.get(DeclareAlcoholDutyQuestionPage), userAnswers.get(AlcoholDutyPage)) match {
       case (Some(false), _)                  => EitherT.rightT(Seq.empty)
       case (Some(true), Some(alcoholDuties)) =>
