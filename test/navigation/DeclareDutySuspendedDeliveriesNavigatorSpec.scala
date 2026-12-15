@@ -62,7 +62,7 @@ class DeclareDutySuspendedDeliveriesNavigatorSpec extends SpecBase {
           () => controllers.dutySuspended.routes.DutySuspendedOtherFermentedController.onPageLoad(NormalMode)
         )
       ).foreach { case (regime, expectedPage) =>
-        s"must go from the Duty suspended guidance page to the correct page when the next regime is ${regime.entryName}" in {
+        s"must go from the Duty suspended guidance page to the correct page when the next regime is ${regime.regimeMessageKey}" in {
           navigator.nextPage(
             pages.dutySuspended.DutySuspendedGuidancePage,
             NormalMode,
@@ -80,7 +80,7 @@ class DeclareDutySuspendedDeliveriesNavigatorSpec extends SpecBase {
           () => controllers.dutySuspended.routes.DutySuspendedOtherFermentedController.onPageLoad(NormalMode)
         )
       ).foreach { case (regime, expectedPage) =>
-        s"must go from the Duty suspended beer page to the correct page when the next regime is ${regime.entryName}" in {
+        s"must go from the Duty suspended beer page to the correct page when the next regime is ${regime.regimeMessageKey}" in {
           navigator.nextPage(
             pages.dutySuspended.DutySuspendedBeerPage,
             NormalMode,
@@ -105,7 +105,7 @@ class DeclareDutySuspendedDeliveriesNavigatorSpec extends SpecBase {
           () => controllers.dutySuspended.routes.DutySuspendedOtherFermentedController.onPageLoad(NormalMode)
         )
       ).foreach { case (regime, expectedPage) =>
-        s"must go from the Duty suspended cider page to the correct page when the next regime is ${regime.entryName}" in {
+        s"must go from the Duty suspended cider page to the correct page when the next regime is ${regime.regimeMessageKey}" in {
           navigator.nextPage(
             pages.dutySuspended.DutySuspendedCiderPage,
             NormalMode,
@@ -129,7 +129,7 @@ class DeclareDutySuspendedDeliveriesNavigatorSpec extends SpecBase {
           () => controllers.dutySuspended.routes.DutySuspendedOtherFermentedController.onPageLoad(NormalMode)
         )
       ).foreach { case (regime, expectedPage) =>
-        s"must go from the Duty suspended wine page to the correct page when the next regime is ${regime.entryName}" in {
+        s"must go from the Duty suspended wine page to the correct page when the next regime is ${regime.regimeMessageKey}" in {
           navigator.nextPage(
             pages.dutySuspended.DutySuspendedWinePage,
             NormalMode,

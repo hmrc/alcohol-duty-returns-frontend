@@ -401,7 +401,7 @@ trait TestData extends ModelGenerators {
   )
 
   val obligationDataSingleFulfilled = ObligationData(
-    ObligationStatus.Fulfilled,
+    ObligationStatus.FulFilled,
     LocalDate.of(2024, 7, 1),
     LocalDate.of(2024, 7, 31),
     LocalDate.of(2024, 7, 25),
@@ -448,7 +448,7 @@ trait TestData extends ModelGenerators {
       year = 2022,
       obligations = Seq(
         ObligationData(
-          ObligationStatus.Fulfilled,
+          ObligationStatus.FulFilled,
           LocalDate.of(2022, 7, 1),
           LocalDate.of(2022, 7, 31),
           LocalDate.of(2022, 7, 25),
@@ -1355,7 +1355,8 @@ trait TestData extends ModelGenerators {
       Set(smallProducerReliefRateBand2, draughtAndSmallProducerReliefRateBand2).map(changeRegimeInRateBand(_, regime))
 
     def missingRateBandDescriptions(regime: AlcoholRegime): Seq[HtmlContent] = {
-      val regimeWord = if (regime == OtherFermentedProduct) "other fermented products" else regime.entryName.toLowerCase
+      val regimeWord =
+        if (regime == OtherFermentedProduct) "other fermented products" else regime.toString.toLowerCase()
       Seq(
         HtmlContent(s"Non-draught $regimeWord between 6% and 8% ABV (tax type code 127 SPR)"),
         HtmlContent(s"Draught $regimeWord between 1% and 3% ABV (tax type code 128 SPR)")

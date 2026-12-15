@@ -16,29 +16,28 @@
 
 package models
 
-import enumeratum.{Enum, EnumEntry, PlayEnum, PlayJsonEnum}
-import play.api.libs.json.{Json, OFormat}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue, Json, OFormat}
 
 import java.time.LocalDate
 
-sealed trait TransactionType extends EnumEntry
+enum TransactionType:
+  case Return, LPI, RPI, CA, CAI, OfficerAssessment, OfficerAssessmentLPI
 
-object TransactionType extends Enum[TransactionType] with PlayJsonEnum[TransactionType] {
-  val values = findValues
+object TransactionType {
+  given Format[TransactionType] = new Format[TransactionType] {
+    def reads(json: JsValue): JsResult[TransactionType] = json match {
+      case JsString("Return")               => JsSuccess(Return)
+      case JsString("LPI")                  => JsSuccess(LPI)
+      case JsString("RPI")                  => JsSuccess(RPI)
+      case JsString("CA")                   => JsSuccess(CA)
+      case JsString("CAI")                  => JsSuccess(CAI)
+      case JsString("OfficerAssessment")    => JsSuccess(OfficerAssessment)
+      case JsString("OfficerAssessmentLPI") => JsSuccess(OfficerAssessmentLPI)
+      case _                                => JsError("Invalid TransactionType")
+    }
 
-  case object Return extends TransactionType
-
-  case object LPI extends TransactionType
-
-  case object RPI extends TransactionType
-
-  case object CA extends TransactionType
-
-  case object CAI extends TransactionType
-
-  case object OfficerAssessment extends TransactionType
-
-  case object OfficerAssessmentLPI extends TransactionType
+    def writes(transactionType: TransactionType): JsValue = JsString(transactionType.toString)
+  }
 
   def isOfficerAssessment(tt: TransactionType): Boolean =
     tt.equals(TransactionType.OfficerAssessment) || tt.equals(TransactionType.OfficerAssessmentLPI)
@@ -80,13 +79,21 @@ case class OpenPayments(
 object OpenPayments {
   implicit val openPaymentsPaymentsFormat: OFormat[OpenPayments] = Json.format[OpenPayments]
 }
-sealed trait OutstandingPaymentStatusToDisplay extends EnumEntry
+enum OutstandingPaymentStatusToDisplay:
+  case Due, Overdue, NothingToPay, UnderReview
 
-object OutstandingPaymentStatusToDisplay extends PlayEnum[OutstandingPaymentStatusToDisplay] {
-  val values = findValues
+object OutstandingPaymentStatusToDisplay {
+  given Format[OutstandingPaymentStatusToDisplay] = new Format[OutstandingPaymentStatusToDisplay] {
+    def reads(json: JsValue): JsResult[OutstandingPaymentStatusToDisplay] = json match {
+      case JsString("Due")          => JsSuccess(Due)
+      case JsString("Overdue")      => JsSuccess(Overdue)
+      case JsString("NothingToPay") => JsSuccess(NothingToPay)
+      case JsString("UnderReview")  => JsSuccess(UnderReview)
+      case _                        => JsError("Invalid OutstandingPaymentStatusToDisplay")
+    }
 
-  case object Due extends OutstandingPaymentStatusToDisplay
-  case object Overdue extends OutstandingPaymentStatusToDisplay
-  case object NothingToPay extends OutstandingPaymentStatusToDisplay
-  case object UnderReview extends OutstandingPaymentStatusToDisplay
+    def writes(outstandingPaymentStatusToDisplay: OutstandingPaymentStatusToDisplay): JsValue = JsString(
+      outstandingPaymentStatusToDisplay.toString
+    )
+  }
 }

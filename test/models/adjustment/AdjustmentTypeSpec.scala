@@ -16,23 +16,28 @@
 
 package models.adjustment
 
+import base.SpecBase
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.Gen
 import org.scalatest.OptionValues
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
-import org.scalatestplus.mockito.MockitoSugar.mock
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.i18n.Messages
 import play.api.libs.json.{JsError, JsString, Json}
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+import uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint
+import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
-class AdjustmentTypeSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyChecks with OptionValues {
+class AdjustmentTypeSpec extends SpecBase with Matchers with ScalaCheckPropertyChecks with OptionValues {
 
   "AdjustmentType" - {
 
+    implicit val messages: Messages = getMessages(app)
+
     "must deserialise valid values" in {
 
-      val gen = Gen.oneOf(AdjustmentType.values)
+      val gen = Gen.oneOf(AdjustmentType.values.toIndexedSeq)
 
       forAll(gen) { adjustmentType =>
         JsString(adjustmentType.toString).validate[AdjustmentType].asOpt.value mustEqual adjustmentType
@@ -50,10 +55,26 @@ class AdjustmentTypeSpec extends AnyFreeSpec with Matchers with ScalaCheckProper
 
     "must serialise" in {
 
-      val gen = Gen.oneOf(AdjustmentType.values)
+      val gen = Gen.oneOf(AdjustmentType.values.toIndexedSeq)
 
       forAll(gen) { adjustmentType =>
         Json.toJson(adjustmentType) mustEqual JsString(adjustmentType.toString)
+      }
+    }
+
+    "adjustmentTypeOptions must" - {
+      "build a radio item for every value in order" in {
+
+        val gen = Gen.oneOf(AdjustmentType.values.toIndexedSeq)
+
+        forAll(gen) { adjustmentType =>
+          RadioItem(
+            content = Text(messages(s"adjustmentType.${adjustmentType.toString}")),
+            value = Some(adjustmentType.toString),
+            id = Some(adjustmentType.toString),
+            hint = Some(Hint(content = Text(messages(s"adjustmentType.${adjustmentType.toString}.hint"))))
+          )
+        }
       }
     }
 

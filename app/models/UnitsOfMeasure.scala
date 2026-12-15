@@ -16,13 +16,21 @@
 
 package models
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait UnitsOfMeasure extends EnumEntry
+enum UnitsOfMeasure:
+  case Tonnes, Litres
 
-object UnitsOfMeasure extends PlayEnum[UnitsOfMeasure] {
-  val values = findValues
+object UnitsOfMeasure {
+  given Format[UnitsOfMeasure] = new Format[UnitsOfMeasure] {
+    def reads(json: JsValue): JsResult[UnitsOfMeasure] = json match {
+      case JsString("Tonnes") => JsSuccess(Tonnes)
+      case JsString("Litres") => JsSuccess(Litres)
+      case s                  => JsError(s"$s is an invalid UnitsOfMeasure")
+    }
 
-  case object Tonnes extends UnitsOfMeasure
-  case object Litres extends UnitsOfMeasure
+    def writes(unitsOfMeasure: UnitsOfMeasure): JsValue = JsString(
+      unitsOfMeasure.toString
+    )
+  }
 }

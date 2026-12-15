@@ -16,20 +16,24 @@
 
 package viewmodels.tasklist
 
-import enumeratum.{Enum, EnumEntry}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait TaskListStatus extends EnumEntry {
-  val messageKey: String
+enum TaskListStatus {
+  case Completed, Incomplete
+
+  def messageKey: String = toString.toLowerCase
 }
 
-object TaskListStatus extends Enum[TaskListStatus] {
-  val values = findValues
+object TaskListStatus {
+  given Format[TaskListStatus] = new Format[TaskListStatus] {
+    def reads(json: JsValue): JsResult[TaskListStatus] = json match {
+      case JsString("completed")  => JsSuccess(Completed)
+      case JsString("incomplete") => JsSuccess(Incomplete)
+      case s                      => JsError(s"$s is an invalid TaskListStatus")
+    }
 
-  case object Completed extends TaskListStatus {
-    val messageKey = "completed"
-  }
-
-  case object Incomplete extends TaskListStatus {
-    val messageKey = "incomplete"
+    def writes(taskListStatus: TaskListStatus): JsValue = JsString(
+      taskListStatus.toString
+    )
   }
 }

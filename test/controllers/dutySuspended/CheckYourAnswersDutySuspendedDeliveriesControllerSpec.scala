@@ -90,13 +90,13 @@ class CheckYourAnswersDutySuspendedDeliveriesControllerSpec extends SpecBase wit
       (DutySuspendedWinePage, Wine),
       (DutySuspendedSpiritsPage, Spirits)
     ).foreach { case (page, regime) =>
-      s"must return OK and the correct view for a GET if all relevant ${regime.entryName} questions are answered" in {
+      s"must return OK and the correct view for a GET if all relevant ${regime.toString} questions are answered" in {
         val userAnswers: UserAnswers = emptyUserAnswers.copy(
           regimes = AlcoholRegimes(Set(regime)),
           data = Json.obj(
             page.toString -> Json.obj(
-              s"total${regime.entryName}"         -> validTotal,
-              s"pureAlcoholIn${regime.entryName}" -> validPureAlcohol
+              s"total${regime.toString}"         -> validTotal,
+              s"pureAlcoholIn${regime.toString}" -> validPureAlcohol
             )
           )
         )

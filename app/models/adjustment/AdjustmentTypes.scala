@@ -16,23 +16,24 @@
 
 package models.adjustment
 
-import enumeratum.{Enum, EnumEntry, PlayEnum}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait AdjustmentTypes extends EnumEntry
+enum AdjustmentTypes:
+  case Spoilt, Underdeclaration, Overdeclaration, RepackagedDraughtProducts, Drawback
 
-object AdjustmentTypes extends Enum[AdjustmentTypes] with PlayEnum[AdjustmentTypes] {
+object AdjustmentTypes {
+  given format: Format[AdjustmentTypes] = new Format[AdjustmentTypes] {
+    def reads(json: JsValue): JsResult[AdjustmentTypes] = json match {
+      case JsString("Underdeclaration")          => JsSuccess(Underdeclaration)
+      case JsString("Overdeclaration")           => JsSuccess(Overdeclaration)
+      case JsString("Spoilt")                    => JsSuccess(Spoilt)
+      case JsString("RepackagedDraughtProducts") => JsSuccess(RepackagedDraughtProducts)
+      case JsString("Drawback")                  => JsSuccess(Drawback)
+      case _                                     => JsError("Invalid AdjustmentTypes")
+    }
 
-  val values = findValues
-
-  case object Underdeclaration extends AdjustmentTypes
-
-  case object Overdeclaration extends AdjustmentTypes
-
-  case object Spoilt extends AdjustmentTypes
-
-  case object RepackagedDraughtProducts extends AdjustmentTypes
-
-  case object Drawback extends AdjustmentTypes
+    def writes(adjustmentTypes: AdjustmentTypes): JsValue = JsString(adjustmentTypes.toString)
+  }
 
   def fromAdjustmentType(adjustmentType: AdjustmentType): AdjustmentTypes =
     adjustmentType match {

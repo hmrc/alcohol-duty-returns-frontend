@@ -93,7 +93,7 @@ class DutyDueForThisReturnHelper @Inject() (
 
   private def getDutiesByAlcoholRegime(
     userAnswers: UserAnswers
-  ): EitherT[Future, String, Seq[Tuple2[AlcoholRegime, AlcoholDuty]]] =
+  ): EitherT[Future, String, Seq[(AlcoholRegime, AlcoholDuty)]] =   
     (userAnswers.get(DeclareAlcoholDutyQuestionPage), userAnswers.get(AlcoholDutyPage)) match {
       case (Some(false), _)                  => EitherT.rightT(Seq.empty)
       case (Some(true), Some(alcoholDuties)) =>
@@ -101,8 +101,8 @@ class DutyDueForThisReturnHelper @Inject() (
       case (_, _)                            => EitherT.leftT("Unable to get duties due when calculating duty due")
     }
 
-  private def calculateTotal(dutiesByAlcoholRegime: Seq[Tuple2[AlcoholRegime, AlcoholDuty]], adjustment: BigDecimal)(
-    implicit hc: HeaderCarrier
+  private def calculateTotal(dutiesByAlcoholRegime: Seq[(AlcoholRegime, AlcoholDuty)], adjustment: BigDecimal)(implicit
+    hc: HeaderCarrier
   ): EitherT[Future, String, BigDecimal] = EitherT {
     calculatorConnector
       .calculateTotalAdjustment(dutiesByAlcoholRegime.map(_._2.totalDuty) :+ adjustment)

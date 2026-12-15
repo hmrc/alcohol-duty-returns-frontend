@@ -16,14 +16,22 @@
 
 package viewmodels.tasklist
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-private[tasklist] sealed trait DeclarationState extends EnumEntry
+private[tasklist] enum DeclarationState:
+  case NotStarted, InProgress, Completed
 
-private[tasklist] object DeclarationState extends Enum[DeclarationState] {
-  val values = findValues
+private[tasklist] object DeclarationState {
+  given Format[DeclarationState] = new Format[DeclarationState] {
+    def reads(json: JsValue): JsResult[DeclarationState] = json match {
+      case JsString("NotStarted") => JsSuccess(NotStarted)
+      case JsString("InProgress") => JsSuccess(InProgress)
+      case JsString("Completed")  => JsSuccess(Completed)
+      case s                      => JsError(s"$s is an invalid DeclarationState")
+    }
 
-  case object NotStarted extends DeclarationState
-  case object InProgress extends DeclarationState
-  case object Completed extends DeclarationState
+    def writes(declarationState: DeclarationState): JsValue = JsString(
+      declarationState.toString
+    )
+  }
 }

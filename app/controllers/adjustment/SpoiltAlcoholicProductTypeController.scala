@@ -56,7 +56,7 @@ class SpoiltAlcoholicProductTypeController @Inject() (
     val maybeSpoiltRegime = request.userAnswers.get(CurrentAdjustmentEntryPage).flatMap(_.spoiltRegime)
     val preparedForm      = maybeSpoiltRegime match {
       case None         => form
-      case Some(regime) => form.fill(regime.entryName)
+      case Some(regime) => form.fill(regime.toString)
     }
 
     Ok(view(preparedForm, mode, helper.getViewModel(request.userAnswers.regimes)))

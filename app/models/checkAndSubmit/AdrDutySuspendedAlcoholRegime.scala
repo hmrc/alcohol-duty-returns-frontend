@@ -16,18 +16,24 @@
 
 package models.checkAndSubmit
 
-import enumeratum.{Enum, EnumEntry, PlayJsonEnum}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait AdrDutySuspendedAlcoholRegime extends EnumEntry
+enum AdrDutySuspendedAlcoholRegime:
+  case Beer, Cider, Wine, Spirits, OtherFermentedProduct
 
-object AdrDutySuspendedAlcoholRegime
-    extends Enum[AdrDutySuspendedAlcoholRegime]
-    with PlayJsonEnum[AdrDutySuspendedAlcoholRegime] {
-  val values = findValues
+object AdrDutySuspendedAlcoholRegime {
+  given format: Format[AdrDutySuspendedAlcoholRegime] = new Format[AdrDutySuspendedAlcoholRegime] {
+    def reads(json: JsValue): JsResult[AdrDutySuspendedAlcoholRegime] = json match {
+      case JsString("Beer")                  => JsSuccess(Beer)
+      case JsString("Cider")                 => JsSuccess(Cider)
+      case JsString("Wine")                  => JsSuccess(Wine)
+      case JsString("Spirits")               => JsSuccess(Spirits)
+      case JsString("OtherFermentedProduct") => JsSuccess(OtherFermentedProduct)
+      case _                                 => JsError("Invalid AdrDutySuspendedAlcoholRegime")
+    }
 
-  case object Beer extends AdrDutySuspendedAlcoholRegime
-  case object Cider extends AdrDutySuspendedAlcoholRegime
-  case object Wine extends AdrDutySuspendedAlcoholRegime
-  case object Spirits extends AdrDutySuspendedAlcoholRegime
-  case object OtherFermentedProduct extends AdrDutySuspendedAlcoholRegime
+    override def writes(adrDutySuspendedAlcoholRegime: AdrDutySuspendedAlcoholRegime): JsValue = JsString(
+      adrDutySuspendedAlcoholRegime.toString
+    )
+  }
 }

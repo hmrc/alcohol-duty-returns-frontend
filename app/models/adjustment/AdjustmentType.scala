@@ -16,33 +16,41 @@
 
 package models.adjustment
 
-import models.{Enumerable, WithName}
 import play.api.i18n.Messages
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint
 import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
 
 import scala.collection.immutable.Seq
 
-sealed trait AdjustmentType
+enum AdjustmentType {
+  case Spoilt, Underdeclaration, Overdeclaration, RepackagedDraughtProducts, Drawback
 
-object AdjustmentType extends Enumerable.Implicits {
+  override def toString: String =
+    this match
+      case Underdeclaration          => "under-declaration"
+      case Overdeclaration           => "over-declaration"
+      case Spoilt                    => "spoilt"
+      case RepackagedDraughtProducts => "repackaged-draught-products"
+      case Drawback                  => "drawback"
+}
 
-  case object Underdeclaration extends WithName("under-declaration") with AdjustmentType
-  case object Overdeclaration extends WithName("over-declaration") with AdjustmentType
-  case object Spoilt extends WithName("spoilt") with AdjustmentType
-  case object RepackagedDraughtProducts extends WithName("repackaged-draught-products") with AdjustmentType
-  case object Drawback extends WithName("drawback") with AdjustmentType
+object AdjustmentType {
+  given format: Format[AdjustmentType] = new Format[AdjustmentType] {
+    def reads(json: JsValue): JsResult[AdjustmentType] = json match {
+      case JsString("under-declaration")           => JsSuccess(Underdeclaration)
+      case JsString("over-declaration")            => JsSuccess(Overdeclaration)
+      case JsString("spoilt")                      => JsSuccess(Spoilt)
+      case JsString("repackaged-draught-products") => JsSuccess(RepackagedDraughtProducts)
+      case JsString("drawback")                    => JsSuccess(Drawback)
+      case _                                       => JsError("error.invalid")
+    }
 
-  val values: Seq[AdjustmentType] = Seq(
-    Spoilt,
-    Underdeclaration,
-    Overdeclaration,
-    RepackagedDraughtProducts,
-    Drawback
-  )
+    override def writes(adjustmentType: AdjustmentType): JsValue = JsString(adjustmentType.toString)
+  }
 
-  def adjustmentTypeOptions(implicit messages: Messages): Seq[RadioItem] = values.map { value =>
+  def adjustmentTypeOptions(implicit messages: Messages): Seq[RadioItem] = values.toIndexedSeq.map { value =>
     RadioItem(
       content = Text(messages(s"adjustmentType.${value.toString}")),
       value = Some(value.toString),
@@ -53,7 +61,4 @@ object AdjustmentType extends Enumerable.Implicits {
 
   def getTopRadioId(implicit messages: Messages): String =
     adjustmentTypeOptions.headOption.flatMap(_.id).getOrElse("")
-
-  implicit val enumerable: Enumerable[AdjustmentType] =
-    Enumerable(values.map(v => v.toString -> v): _*)
 }

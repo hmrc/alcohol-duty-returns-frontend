@@ -18,7 +18,7 @@ package models.declareDuty
 
 import base.SpecBase
 import models.returns.ReturnAdjustmentsRow
-import play.api.libs.json.{JsSuccess, Json}
+import play.api.libs.json.{JsError, JsSuccess, Json}
 
 class ReturnAdjustmentsRowSpec extends SpecBase {
 

@@ -18,24 +18,31 @@ package forms.mappings
 
 import base.SpecBase
 import play.api.data.{Form, FormError}
-import models.Enumerable
 import models.adjustment.{AdjustmentVolume, AdjustmentVolumeWithSPR, SpoiltVolumeWithDuty}
 import models.declareDuty.{VolumeAndRateByTaxType, VolumesByTaxType}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
 import java.time.YearMonth
 
 object MappingsSpec {
 
-  sealed trait Foo
-  case object Bar extends Foo
-  case object Baz extends Foo
+  enum Foo:
+    case Bar, Baz
 
   object Foo {
+    given format: Format[Foo] = new Format[Foo] {
+      override def reads(json: JsValue): JsResult[Foo] = json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "Bar" => JsSuccess(Bar)
+            case "Baz" => JsSuccess(Baz)
+            case s     => JsError(s"$s is not a valid Foo")
+          }
+        case e: JsError          => e
+      }
 
-    val values: Set[Foo] = Set(Bar, Baz)
-
-    implicit val fooEnumerable: Enumerable[Foo] =
-      Enumerable(values.toSeq.map(v => v.toString -> v): _*)
+      override def writes(o: Foo): JsValue = JsString(o.toString)
+    }
   }
 }
 
@@ -43,7 +50,7 @@ class MappingsSpec extends SpecBase with Mappings {
 
   val regimeName = "beer"
 
-  import MappingsSpec._
+  import MappingsSpec.*
 
   "text" - {
 
@@ -162,12 +169,12 @@ class MappingsSpec extends SpecBase with Mappings {
   "enumerable" - {
 
     val testForm = Form(
-      "value" -> enumerable[Foo]("error.required")
+      "value" -> enumerable[Foo](Foo.values, "error.required")
     )
 
     "must bind a valid option" in {
       val result = testForm.bind(Map("value" -> "Bar"))
-      result.get mustEqual Bar
+      result.get mustEqual MappingsSpec.Foo.Bar
     }
 
     "must throw an exception if data is invalid" in {

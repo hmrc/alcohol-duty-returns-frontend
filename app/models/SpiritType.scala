@@ -17,36 +17,45 @@
 package models
 
 import play.api.i18n.Messages
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.checkboxes.CheckboxItem
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
-import viewmodels.govuk.checkbox._
+import viewmodels.govuk.checkbox.*
 
-sealed trait SpiritType
+enum SpiritType:
+  case Maltspirits, Grainspirits, NeutralAgriculturalOrigin, NeutralIndustrialOrigin, Beer, WineOrMadeWine,
+    CiderOrPerry, Other
 
-object SpiritType extends Enumerable.Implicits {
+  override def toString: String =
+    this match
+      case Maltspirits               => "maltSpirits"
+      case Grainspirits              => "grainSpirits"
+      case NeutralAgriculturalOrigin => "neutralAgriculturalOrigin"
+      case NeutralIndustrialOrigin   => "neutralIndustrialOrigin"
+      case Beer                      => "beer"
+      case WineOrMadeWine            => "wineOrMadeWine"
+      case CiderOrPerry              => "ciderOrPerry"
+      case Other                     => "other"
 
-  case object Maltspirits extends WithName("maltSpirits") with SpiritType
-  case object Grainspirits extends WithName("grainSpirits") with SpiritType
-  case object NeutralAgriculturalOrigin extends WithName("neutralAgriculturalOrigin") with SpiritType
-  case object NeutralIndustrialOrigin extends WithName("neutralIndustrialOrigin") with SpiritType
-  case object Beer extends WithName("beer") with SpiritType
-  case object WineOrMadeWine extends WithName("wineOrMadeWine") with SpiritType
-  case object CiderOrPerry extends WithName("ciderOrPerry") with SpiritType
-  case object Other extends WithName("other") with SpiritType
+object SpiritType {
+  given format: Format[SpiritType] = new Format[SpiritType] {
+    def reads(json: JsValue): JsResult[SpiritType] = json match {
+      case JsString("maltSpirits")               => JsSuccess(Maltspirits)
+      case JsString("grainSpirits")              => JsSuccess(Grainspirits)
+      case JsString("neutralAgriculturalOrigin") => JsSuccess(NeutralAgriculturalOrigin)
+      case JsString("neutralIndustrialOrigin")   => JsSuccess(NeutralIndustrialOrigin)
+      case JsString("beer")                      => JsSuccess(Beer)
+      case JsString("wineOrMadeWine")            => JsSuccess(WineOrMadeWine)
+      case JsString("ciderOrPerry")              => JsSuccess(CiderOrPerry)
+      case JsString("other")                     => JsSuccess(Other)
+      case _                                     => JsError("error.invalid")
+    }
 
-  val values: Seq[SpiritType] = Seq(
-    Maltspirits,
-    Grainspirits,
-    NeutralAgriculturalOrigin,
-    NeutralIndustrialOrigin,
-    Beer,
-    WineOrMadeWine,
-    CiderOrPerry,
-    Other
-  )
+    def writes(spiritType: SpiritType): JsValue = JsString(spiritType.toString)
+  }
 
   def checkboxItems(implicit messages: Messages): Seq[CheckboxItem] =
-    values.zipWithIndex.map { case (value, index) =>
+    values.toIndexedSeq.zipWithIndex.map { case (value, index) =>
       CheckboxItemViewModel(
         content = Text(messages(s"spiritType.${value.toString}")),
         fieldId = "value",
@@ -54,7 +63,4 @@ object SpiritType extends Enumerable.Implicits {
         value = value.toString
       )
     }
-
-  implicit val enumerable: Enumerable[SpiritType] =
-    Enumerable(values.map(v => v.toString -> v): _*)
 }

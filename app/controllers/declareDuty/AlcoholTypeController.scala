@@ -51,7 +51,7 @@ class AlcoholTypeController @Inject() (
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
     val preparedForm = request.userAnswers.get(AlcoholTypePage) match {
       case None        => form
-      case Some(value) => form.fill(value.map(_.entryName))
+      case Some(value) => form.fill(value.map(_.toString))
     }
 
     Ok(view(preparedForm, mode, request.userAnswers.regimes))

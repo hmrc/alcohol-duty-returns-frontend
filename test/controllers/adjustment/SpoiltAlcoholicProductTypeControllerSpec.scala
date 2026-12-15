@@ -118,7 +118,7 @@ class SpoiltAlcoholicProductTypeControllerSpec extends SpecBase {
       running(application) {
         val request =
           FakeRequest(POST, spoiltAlcoholicProductTypeRoute)
-            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.entryName))
+            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.toString))
 
         val result = route(application, request).value
 
@@ -174,7 +174,7 @@ class SpoiltAlcoholicProductTypeControllerSpec extends SpecBase {
       running(application) {
         val request =
           FakeRequest(POST, spoiltAlcoholicProductTypeRoute)
-            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.entryName))
+            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.toString))
 
         val result = route(application, request).value
 
@@ -221,7 +221,7 @@ class SpoiltAlcoholicProductTypeControllerSpec extends SpecBase {
       running(application) {
         val request =
           FakeRequest(POST, spoiltAlcoholicProductTypeRoute)
-            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.entryName))
+            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.toString))
 
         val result = route(application, request).value
 
@@ -280,7 +280,7 @@ class SpoiltAlcoholicProductTypeControllerSpec extends SpecBase {
       running(application) {
         val request =
           FakeRequest(POST, spoiltAlcoholicProductTypeRoute)
-            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.entryName))
+            .withFormUrlEncodedBody(("alcoholic-product-type-value", regime.toString))
 
         val result = route(application, request).value
 

@@ -16,19 +16,24 @@
 
 package models
 
-import enumeratum.{Enum, EnumEntry, PlayEnum, PlayJsonEnum}
-import play.api.libs.json.{Format, JsPath, Json, OFormat}
+import play.api.libs.json.{Format, JsError, JsPath, JsResult, JsString, JsSuccess, JsValue, Json, OFormat}
 import queries.{Gettable, Settable}
 
 import java.time.LocalDate
 
-sealed trait ObligationStatus extends EnumEntry
+enum ObligationStatus:
+  case Open, FulFilled
 
-object ObligationStatus extends Enum[ObligationStatus] with PlayJsonEnum[ObligationStatus] {
-  val values = findValues
+object ObligationStatus {
+  given format: Format[ObligationStatus] = new Format[ObligationStatus] {
+    def reads(json: JsValue): JsResult[ObligationStatus] = json match {
+      case JsString("Open")      => JsSuccess(Open)
+      case JsString("FulFilled") => JsSuccess(FulFilled)
+      case _                     => JsError("Invalid ObligationStatus")
+    }
 
-  case object Open extends ObligationStatus
-  case object Fulfilled extends ObligationStatus
+    def writes(obligationStatus: ObligationStatus): JsValue = JsString(obligationStatus.toString)
+  }
 }
 
 case class ObligationData(
@@ -55,12 +60,21 @@ object FulfilledObligations {
   implicit val fulfilledObligationsFormat: OFormat[FulfilledObligations] = Json.format[FulfilledObligations]
 }
 
-sealed trait ObligationStatusToDisplay extends EnumEntry
+enum ObligationStatusToDisplay:
+  case Due, Overdue, Completed
 
-object ObligationStatusToDisplay extends PlayEnum[ObligationStatusToDisplay] {
-  val values = findValues
+object ObligationStatusToDisplay {
+  given format: Format[ObligationStatusToDisplay] = new Format[ObligationStatusToDisplay] {
+    def reads(json: JsValue): JsResult[ObligationStatusToDisplay] = json match {
+      case JsString("Due")       => JsSuccess(Due)
+      case JsString("Overdue")   => JsSuccess(Overdue)
+      case JsString("Completed") => JsSuccess(Completed)
+      case _                     => JsError("Invalid ObligationStatusToDisplay")
 
-  case object Due extends ObligationStatusToDisplay
-  case object Overdue extends ObligationStatusToDisplay
-  case object Completed extends ObligationStatusToDisplay
+    }
+
+    def writes(obligationStatusToDisplay: ObligationStatusToDisplay): JsValue = JsString(
+      obligationStatusToDisplay.toString
+    )
+  }
 }

@@ -16,25 +16,29 @@
 
 package models
 
-import enumeratum.{EnumEntry, PlayEnum}
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait TaskListSection extends EnumEntry {
-  val name: String
+enum TaskListSection {
+  case AdjustmentSection, DutySuspendedSection, SpiritsSection
+
+  override def toString: String =
+    this match
+      case AdjustmentSection    => "adjustment"
+      case DutySuspendedSection => "dutySuspended"
+      case SpiritsSection       => "spirits"
 }
 
-object TaskListSection extends PlayEnum[TaskListSection] {
-  val values = findValues
+object TaskListSection {
+  given Format[TaskListSection] = new Format[TaskListSection] {
+    def reads(json: JsValue): JsResult[TaskListSection] = json match {
+      case JsString("adjustment")    => JsSuccess(AdjustmentSection)
+      case JsString("dutySuspended") => JsSuccess(DutySuspendedSection)
+      case JsString("spirits")       => JsSuccess(SpiritsSection)
+      case s                         => JsError(s"$s is an invalid TaskListSection")
+    }
 
-  case object AdjustmentSection extends TaskListSection {
-    override val name: String = "adjustment"
+    def writes(taskListSection: TaskListSection): JsValue = JsString(
+      taskListSection.toString
+    )
   }
-
-  case object DutySuspendedSection extends TaskListSection {
-    override val name: String = "dutySuspended"
-  }
-
-  case object SpiritsSection extends TaskListSection {
-    override val name: String = "spirits"
-  }
-
 }
