@@ -6,7 +6,7 @@ resolvers += Resolver.url("HMRC-open-artefacts-ivy", url("https://open.artefacts
 
 resolvers += "Typesafe Releases" at "https://repo.typesafe.com/typesafe/releases/"
 
-addSbtPlugin("uk.gov.hmrc" % "sbt-auto-build" % "3.24.0" exclude ("org.typelevel", "cats-core_2.12"))
+addSbtPlugin("uk.gov.hmrc" % "sbt-auto-build" % "4.0.0" exclude ("org.typelevel", "cats-core_2.12"))
 
 addSbtPlugin("uk.gov.hmrc" % "sbt-distributables" % "2.6.0")
 
