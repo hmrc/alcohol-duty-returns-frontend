@@ -2,8 +2,9 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVersion = "10.10.0"
-  private val hmrcMongoVersion = "2.15.0"
+  private val bootstrapVersion    = "10.10.0"
+  private lazy val logbackVersion = "1.6.8"
+  private val hmrcMongoVersion    = "2.15.0"
 
   val compile: Seq[ModuleID] = Seq(
     play.sbt.PlayImport.ws,
@@ -23,6 +24,13 @@ object AppDependencies {
     "org.jsoup"            % "jsoup"                   % "1.24.1",
     "com.vladsch.flexmark" % "flexmark-all"            % "0.64.8"
   ).map(_ % Test)
+
+  // Temporary overrides to address CVE-2026-104721.
+  // Remove once Play/Bootstrap includes patched Logback dependencies.
+  val overrides: Seq[ModuleID] = Seq(
+    "ch.qos.logback" % "logback-classic" % logbackVersion,
+    "ch.qos.logback" % "logback-core"    % logbackVersion
+  )
 
   val itDependencies: Seq[Nothing] = Seq.empty
   def apply(): Seq[ModuleID]       = compile ++ test
