@@ -35,9 +35,7 @@ import pages.spiritsQuestions._
 import play.api.i18n.Messages
 import play.api.libs.json.Json
 import uk.gov.hmrc.alcoholdutyreturns.models.ReturnAndUserDetails
-import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
-import uk.gov.hmrc.govukfrontend.views.viewmodels.warningtext.WarningText
 import viewmodels.payments.CentralAssessmentViewModel
 import viewmodels.returns.ReturnSubmittedViewModel
 import viewmodels.{DateTimeHelper, ReturnPeriodViewModel, ReturnPeriodViewModelFactory}
@@ -401,7 +399,7 @@ trait TestData extends ModelGenerators {
   )
 
   val obligationDataSingleFulfilled = ObligationData(
-    ObligationStatus.FulFilled,
+    ObligationStatus.Fulfilled,
     LocalDate.of(2024, 7, 1),
     LocalDate.of(2024, 7, 31),
     LocalDate.of(2024, 7, 25),
@@ -448,7 +446,7 @@ trait TestData extends ModelGenerators {
       year = 2022,
       obligations = Seq(
         ObligationData(
-          ObligationStatus.FulFilled,
+          ObligationStatus.Fulfilled,
           LocalDate.of(2022, 7, 1),
           LocalDate.of(2022, 7, 31),
           LocalDate.of(2022, 7, 25),

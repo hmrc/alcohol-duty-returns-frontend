@@ -22,13 +22,13 @@ import queries.{Gettable, Settable}
 import java.time.LocalDate
 
 enum ObligationStatus:
-  case Open, FulFilled
+  case Open, Fulfilled
 
 object ObligationStatus {
   given format: Format[ObligationStatus] = new Format[ObligationStatus] {
     def reads(json: JsValue): JsResult[ObligationStatus] = json match {
       case JsString("Open")      => JsSuccess(Open)
-      case JsString("FulFilled") => JsSuccess(FulFilled)
+      case JsString("Fulfilled") => JsSuccess(Fulfilled)
       case _                     => JsError("Invalid ObligationStatus")
     }
 

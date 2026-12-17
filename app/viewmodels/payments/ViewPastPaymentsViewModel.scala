@@ -19,7 +19,7 @@ package viewmodels.payments
 import config.Constants.Css
 import config.FrontendAppConfig
 import models.OutstandingPaymentStatusToDisplay.{Due, NothingToPay, Overdue, UnderReview}
-import models.TransactionType.{CA, OfficerAssessment, OfficerAssessmentLPI, RPI}
+import models.TransactionType.{CA, OfficerAssessment, RPI}
 import models.{HistoricPayment, OutstandingPayment, OutstandingPaymentStatusToDisplay, TransactionType, UnallocatedPayment}
 import play.api.Logging
 import play.api.i18n.Messages

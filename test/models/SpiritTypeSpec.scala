@@ -19,7 +19,6 @@ package models
 import generators.ModelGenerators
 import models.SpiritType.*
 import org.scalacheck.Gen
-import play.api.test.Helpers.*
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
@@ -29,7 +28,6 @@ import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.libs.json.{JsBoolean, JsError, JsString, Json}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import viewmodels.govuk.all.CheckboxItemViewModel
 
 class SpiritTypeSpec
