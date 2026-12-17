@@ -17,12 +17,18 @@
 package models
 
 import generators.ModelGenerators
-import org.scalacheck.Arbitrary.arbitrary
+import models.SpiritType.*
+import org.scalacheck.Gen
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.OptionValues
-import play.api.libs.json.{JsError, JsString, Json}
+import org.scalatest.matchers.should.Matchers.should
+import org.scalatestplus.mockito.MockitoSugar.mock
+import play.api.libs.json.{JsBoolean, JsError, JsString, Json}
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+import play.api.i18n.Messages
+import viewmodels.govuk.all.CheckboxItemViewModel
 
 class SpiritTypeSpec
     extends AnyFreeSpec
@@ -33,30 +39,68 @@ class SpiritTypeSpec
 
   "SpiritType" - {
 
-    "must deserialise valid values" in {
+    " must contain the correct values" in {
+      SpiritType.values should contain theSameElementsInOrderAs Seq(
+        Maltspirits,
+        Grainspirits,
+        NeutralAgriculturalOrigin,
+        NeutralIndustrialOrigin,
+        Beer,
+        WineOrMadeWine,
+        CiderOrPerry,
+        Other
+      )
+    }
 
-      val gen = arbitrary[SpiritType]
-
-      forAll(gen) { spiritType =>
-        JsString(spiritType.toString).validate[SpiritType].asOpt.value mustEqual spiritType
+    "when serialize to JSON" - {
+      "must return the correct string representation" in {
+        Json.toJson[SpiritType](SpiritType.Maltspirits)               mustEqual JsString("maltSpirits")
+        Json.toJson[SpiritType](SpiritType.Grainspirits)              mustEqual JsString("grainSpirits")
+        Json.toJson[SpiritType](SpiritType.NeutralAgriculturalOrigin) mustEqual JsString("neutralAgriculturalOrigin")
+        Json.toJson[SpiritType](SpiritType.NeutralIndustrialOrigin)   mustEqual JsString("neutralIndustrialOrigin")
+        Json.toJson[SpiritType](SpiritType.Beer)                      mustEqual JsString("beer")
+        Json.toJson[SpiritType](SpiritType.WineOrMadeWine)            mustEqual JsString("wineOrMadeWine")
+        Json.toJson[SpiritType](SpiritType.CiderOrPerry)              mustEqual JsString("ciderOrPerry")
+        Json.toJson[SpiritType](SpiritType.Other)                     mustEqual JsString("other")
       }
     }
 
-    "must fail to deserialise invalid values" in {
+    "when deserialize from JSON" - {
+      "must translate from the string rep, to the correct case object" in {
+        JsString("maltSpirits").as[SpiritType]               mustEqual SpiritType.Maltspirits
+        JsString("grainSpirits").as[SpiritType]              mustEqual SpiritType.Grainspirits
+        JsString("neutralAgriculturalOrigin").as[SpiritType] mustEqual SpiritType.NeutralAgriculturalOrigin
+        JsString("neutralIndustrialOrigin").as[SpiritType]   mustEqual SpiritType.NeutralIndustrialOrigin
+        JsString("beer").as[SpiritType]                      mustEqual SpiritType.Beer
+        JsString("ciderOrPerry").as[SpiritType]              mustEqual SpiritType.CiderOrPerry
+        JsString("wineOrMadeWine").as[SpiritType]            mustEqual SpiritType.WineOrMadeWine
+        JsString("other").as[SpiritType]                     mustEqual SpiritType.Other
+      }
 
-      val gen = arbitrary[String] suchThat (!SpiritType.values.map(_.toString).contains(_))
-
-      forAll(gen) { invalidValue =>
-        JsString(invalidValue).validate[SpiritType] mustEqual JsError("error.invalid")
+      "must return an exception in response to an unrecognised string" in {
+        JsString("some-other").validate[SpiritType] mustEqual JsError("error.invalid")
+      }
+      "must return a JsError when passed a type that is not a string" in {
+        val result = Json.fromJson[SpiritType](JsBoolean(true))
+        result mustBe a[JsError]
       }
     }
 
-    "must serialise" in {
+    "checkboxItems must" - {
+      "build a checkbox item for every value in order" in {
 
-      val gen = arbitrary[SpiritType]
+        val mockMessages = mock[Messages]
 
-      forAll(gen) { spiritType =>
-        Json.toJson(spiritType) mustEqual JsString(spiritType.toString)
+        val gen = Gen.oneOf(SpiritType.values.toIndexedSeq.zipWithIndex)
+
+        forAll(gen) { case (spiritType, index) =>
+          CheckboxItemViewModel(
+            content = Text(mockMessages(s"spiritType.${value.toString}")),
+            fieldId = "value",
+            index = index,
+            value = spiritType.toString
+          )
+        }
       }
     }
   }

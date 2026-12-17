@@ -16,20 +16,28 @@
 
 package models.checkAndSubmit
 
-import enumeratum.{Enum, EnumEntry, PlayJsonEnum}
 import models.SpiritType
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-object AdrTypeOfSpirit extends Enum[AdrTypeOfSpirit] with PlayJsonEnum[AdrTypeOfSpirit] {
-  val values = findValues
+enum AdrTypeOfSpirit:
+  case Malt, Grain, NeutralAgricultural, NeutralIndustrial, Beer, CiderOrPerry, WineOrMadeWine, Other
 
-  case object Malt extends AdrTypeOfSpirit
-  case object Grain extends AdrTypeOfSpirit
-  case object NeutralAgricultural extends AdrTypeOfSpirit
-  case object NeutralIndustrial extends AdrTypeOfSpirit
-  case object Beer extends AdrTypeOfSpirit
-  case object CiderOrPerry extends AdrTypeOfSpirit
-  case object WineOrMadeWine extends AdrTypeOfSpirit
-  case object Other extends AdrTypeOfSpirit
+object AdrTypeOfSpirit {
+  given format: Format[AdrTypeOfSpirit] = new Format[AdrTypeOfSpirit] {
+    def reads(json: JsValue): JsResult[AdrTypeOfSpirit] = json match {
+      case JsString("Grain")               => JsSuccess(Grain)
+      case JsString("Malt")                => JsSuccess(Malt)
+      case JsString("NeutralAgricultural") => JsSuccess(NeutralAgricultural)
+      case JsString("NeutralIndustrial")   => JsSuccess(NeutralIndustrial)
+      case JsString("Beer")                => JsSuccess(Beer)
+      case JsString("CiderOrPerry")        => JsSuccess(CiderOrPerry)
+      case JsString("WineOrMadeWine")      => JsSuccess(WineOrMadeWine)
+      case JsString("Other")               => JsSuccess(Other)
+      case _                               => JsError("Invalid AdrTypeOfSpirit")
+    }
+
+    def writes(adrTypeOfSpirit: AdrTypeOfSpirit): JsValue = JsString(adrTypeOfSpirit.toString)
+  }
 
   def fromSpiritsType(spiritsType: SpiritType): AdrTypeOfSpirit = spiritsType match {
     case SpiritType.Maltspirits               => Malt
@@ -42,5 +50,3 @@ object AdrTypeOfSpirit extends Enum[AdrTypeOfSpirit] with PlayJsonEnum[AdrTypeOf
     case SpiritType.Other                     => Other
   }
 }
-
-sealed trait AdrTypeOfSpirit extends EnumEntry

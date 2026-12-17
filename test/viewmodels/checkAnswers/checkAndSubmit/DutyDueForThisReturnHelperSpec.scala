@@ -35,7 +35,7 @@ class DutyDueForThisReturnHelperSpec extends SpecBase {
   "DutyDueForThisReturnHelper" - {
     "must return a duties breakdown summary list with the correct content and duty total" - {
       "when both declarations and adjustments are present" in new SetUp {
-        val userAnswers = declareAdjustmentTotalPage(
+        val userAnswers: UserAnswers = declareAdjustmentTotalPage(
           declareAdjustmentQuestionPage(
             declareAlcoholDutyQuestionPage(specifyAllAlcoholDutiesUnsorted(emptyUserAnswers), true),
             true

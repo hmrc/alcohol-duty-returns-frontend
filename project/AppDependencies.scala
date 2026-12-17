@@ -12,10 +12,7 @@ object AppDependencies {
     "uk.gov.hmrc"       %% "play-conditional-form-mapping-play-30" % "3.5.0",
     "uk.gov.hmrc"       %% "bootstrap-frontend-play-30"            % bootstrapVersion,
     "uk.gov.hmrc.mongo" %% "hmrc-mongo-play-30"                    % hmrcMongoVersion,
-    "org.typelevel"     %% "cats-core"                             % "2.13.0",
-    "com.beachape"      %% "enumeratum"                            % "1.9.9",
-    "com.beachape"      %% "enumeratum-play"                       % "1.9.9",
-    "com.beachape"      %% "enumeratum-cats"                       % "1.9.9"
+    "org.typelevel"     %% "cats-core"                             % "2.13.0"
   )
 
   val test: Seq[ModuleID] = Seq(
@@ -23,7 +20,6 @@ object AppDependencies {
     "uk.gov.hmrc.mongo"   %% "hmrc-mongo-test-play-30" % hmrcMongoVersion,
     "org.scalatest"       %% "scalatest"               % "3.2.20",
     "org.scalatestplus"   %% "scalacheck-1-17"         % "3.2.18.0",
-    "com.beachape"        %% "enumeratum-scalacheck"   % "1.9.9",
     "org.scalacheck"      %% "scalacheck"              % "1.20.0",
     "org.jsoup"            % "jsoup"                   % "1.24.1",
     "com.vladsch.flexmark" % "flexmark-all"            % "0.64.8"

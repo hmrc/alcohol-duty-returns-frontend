@@ -18,38 +18,40 @@ package models
 
 import cats.data._
 import cats.implicits._
-import enumeratum.{Enum, EnumEntry, PlayEnum, PlayJsonEnum}
 import play.api.libs.json._
 
 import java.time.YearMonth
 import scala.util.{Failure, Success, Try}
 
-sealed trait RateType extends EnumEntry {
-  val isSPR: Boolean
-  val isDraught: Boolean
+enum RateType {
+  case Core, DraughtRelief, SmallProducerRelief, DraughtAndSmallProducerRelief
+
+  def isSPR: Boolean =
+    this match
+      case Core                          => false
+      case DraughtRelief                 => false
+      case SmallProducerRelief           => true
+      case DraughtAndSmallProducerRelief => true
+
+  def isDraught: Boolean =
+    this match
+      case Core                          => false
+      case DraughtRelief                 => true
+      case SmallProducerRelief           => false
+      case DraughtAndSmallProducerRelief => true
 }
 
-object RateType extends Enum[RateType] with PlayJsonEnum[RateType] {
-  val values = findValues
+object RateType {
+  given format: Format[RateType] = new Format[RateType] {
+    def reads(json: JsValue): JsResult[RateType] = json match {
+      case JsString("Core")                          => JsSuccess(Core)
+      case JsString("DraughtRelief")                 => JsSuccess(DraughtRelief)
+      case JsString("SmallProducerRelief")           => JsSuccess(SmallProducerRelief)
+      case JsString("DraughtAndSmallProducerRelief") => JsSuccess(DraughtAndSmallProducerRelief)
+      case _                                         => JsError("error.expected.validenumvalue")
+    }
 
-  case object Core extends RateType {
-    val isSPR     = false
-    val isDraught = false
-  }
-
-  case object DraughtRelief extends RateType {
-    val isSPR     = false
-    val isDraught = true
-  }
-
-  case object SmallProducerRelief extends RateType {
-    val isSPR     = true
-    val isDraught = false
-  }
-
-  case object DraughtAndSmallProducerRelief extends RateType {
-    val isSPR     = true
-    val isDraught = true
+    def writes(rateType: RateType): JsValue = JsString(rateType.toString)
   }
 
   def apply(hasDraughtRelief: Boolean, hasSmallProducerRelief: Boolean): RateType =
@@ -85,16 +87,23 @@ object AlcoholByVolume {
   }
 }
 
-sealed trait AlcoholType extends EnumEntry
-object AlcoholType extends Enum[AlcoholType] with PlayEnum[AlcoholType] {
-  val values = findValues
+enum AlcoholType:
+  case Beer, Cider, SparklingCider, Wine, Spirits, OtherFermentedProduct
 
-  case object Beer extends AlcoholType
-  case object Cider extends AlcoholType
-  case object SparklingCider extends AlcoholType
-  case object Wine extends AlcoholType
-  case object Spirits extends AlcoholType
-  case object OtherFermentedProduct extends AlcoholType
+object AlcoholType {
+  given format: Format[AlcoholType] = new Format[AlcoholType] {
+    def reads(json: JsValue): JsResult[AlcoholType] = json match {
+      case JsString("Beer")                  => JsSuccess(Beer)
+      case JsString("Cider")                 => JsSuccess(Cider)
+      case JsString("SparklingCider")        => JsSuccess(SparklingCider)
+      case JsString("Wine")                  => JsSuccess(Wine)
+      case JsString("Spirits")               => JsSuccess(Spirits)
+      case JsString("OtherFermentedProduct") => JsSuccess(OtherFermentedProduct)
+      case _                                 => JsError("error.expected.validenumvalue")
+    }
+
+    def writes(alcoholType: AlcoholType): JsValue = JsString(alcoholType.toString)
+  }
 
   def fromAlcoholRegime(regime: AlcoholRegime): AlcoholType =
     regime match {

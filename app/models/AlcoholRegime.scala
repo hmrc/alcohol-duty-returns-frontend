@@ -16,23 +16,22 @@
 
 package models
 
-import enumeratum.{Enum, EnumEntry, PlayEnum}
-import play.api.libs.json._
+import play.api.libs.json.*
+import play.api.mvc.PathBindable
 
-sealed trait AlcoholRegime extends EnumEntry {
-  val regimeMessageKey: String = s"regime.${entryName.toLowerCase}"
+enum AlcoholRegime {
+  case Beer, Cider, Wine, Spirits, OtherFermentedProduct
+  def regimeMessageKey: String = s"regime.${toString.toLowerCase}"
 }
 
-object AlcoholRegime extends Enum[AlcoholRegime] with PlayEnum[AlcoholRegime] {
-  val values = findValues
+object AlcoholRegime {
 
-  case object Beer extends AlcoholRegime
-  case object Cider extends AlcoholRegime
-  case object Wine extends AlcoholRegime
-  case object Spirits extends AlcoholRegime
-  case object OtherFermentedProduct extends AlcoholRegime
+  given KeyReads[AlcoholRegime] = (key: String) =>
+    fromString(key).fold[JsResult[AlcoholRegime]](JsError(s"$key is not a valid AlcoholRegime"))(JsSuccess(_))
 
-  implicit val format: Format[AlcoholRegime] = new Format[AlcoholRegime] {
+  given KeyWrites[AlcoholRegime] = (alcoholRegime: AlcoholRegime) => alcoholRegime.toString
+
+  given format: Format[AlcoholRegime] = new Format[AlcoholRegime] {
     override def reads(json: JsValue): JsResult[AlcoholRegime] = json.validate[String] match {
       case JsSuccess(value, _) =>
         value match {
@@ -46,7 +45,21 @@ object AlcoholRegime extends Enum[AlcoholRegime] with PlayEnum[AlcoholRegime] {
       case e: JsError          => e
     }
 
-    override def writes(o: AlcoholRegime): JsValue = JsString(o.toString)
+    override def writes(alcoholRegime: AlcoholRegime): JsValue = JsString(alcoholRegime.toString)
+  }
+
+  given PathBindable[AlcoholRegime] = new PathBindable[AlcoholRegime] {
+    override def unbind(key: String, value: AlcoholRegime): String = summon[PathBindable[String]]
+      .unbind(key, value.toString)
+
+    override def bind(key: String, value: String): Either[String, AlcoholRegime] =
+      summon[PathBindable[String]]
+        .bind(key, value)
+        .flatMap { str =>
+          AlcoholRegime.values
+            .find(_.toString.equalsIgnoreCase(str))
+            .toRight(s"Invalid alcohol regime: $str")
+        }
   }
 
   def fromString(str: String): Option[AlcoholRegime] =

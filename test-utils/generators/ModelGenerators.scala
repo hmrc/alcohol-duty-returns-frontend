@@ -94,12 +94,12 @@ trait ModelGenerators {
 
   implicit lazy val arbitraryAdjustmentType: Arbitrary[adjustment.AdjustmentType] =
     Arbitrary {
-      Gen.oneOf(adjustment.AdjustmentType.values)
+      Gen.oneOf(adjustment.AdjustmentType.values.toIndexedSeq)
     }
 
   implicit lazy val arbitrarySpiritType: Arbitrary[SpiritType] =
     Arbitrary {
-      Gen.oneOf(SpiritType.values)
+      Gen.oneOf(SpiritType.values.toIndexedSeq)
     }
 
   implicit val arbitraryYearMonth: Arbitrary[YearMonth] = Arbitrary {
@@ -155,10 +155,10 @@ trait ModelGenerators {
     Choose.xmap[Double, BigDecimal](d => BigDecimal(d), bd => bd.toDouble)(implicitly[Choose[Double]])
 
   implicit val arbitraryABVIntervalLabel: Arbitrary[AlcoholType] = Arbitrary {
-    Gen.oneOf(AlcoholType.values)
+    Gen.oneOf(AlcoholType.values.toIndexedSeq)
   }
 
-  val abvRanges = Seq(
+  val abvRanges: Seq[(AlcoholByVolume, AlcoholByVolume)] = Seq(
     (AlcoholByVolume(1.3), AlcoholByVolume(3.4)),
     (AlcoholByVolume(3.5), AlcoholByVolume(5.5)),
     (AlcoholByVolume(3.5), AlcoholByVolume(8.4)),
@@ -229,7 +229,7 @@ trait ModelGenerators {
 
   def appaIdGen: Gen[String] = Gen.listOfN(10, Gen.numChar).map(id => s"XMADP${id.mkString}")
 
-  def regimeGen: Gen[AlcoholRegime] = Gen.oneOf(AlcoholRegime.values)
+  def regimeGen: Gen[AlcoholRegime] = Gen.oneOf(AlcoholRegime.values.toIndexedSeq)
 
   def genAlcoholRegime(alcoholRegime: AlcoholRegime): Gen[RangeDetailsByRegime] =
     arbitraryABVIntervals.arbitrary.map(abvRanges =>

@@ -21,7 +21,6 @@ import models.declareDuty.{VolumeAndRateByTaxType, VolumesByTaxType}
 import java.time.{LocalDate, YearMonth}
 import play.api.data.FieldMapping
 import play.api.data.Forms.of
-import models.Enumerable
 import models.adjustment.{AdjustmentVolume, AdjustmentVolumeWithSPR, SpoiltVolumeWithDuty}
 
 trait Mappings extends Formatters with Constraints {
@@ -52,9 +51,10 @@ trait Mappings extends Formatters with Constraints {
     of(booleanFormatter(requiredKey))
 
   protected def enumerable[A](
+    values: Seq[A],
     requiredKey: String
-  )(implicit ev: Enumerable[A]): FieldMapping[A] =
-    of(enumerableFormatter[A](requiredKey))
+  ): FieldMapping[A] =
+    of(enumerableFormatter[A](values, requiredKey))
 
   protected def localDate(
     invalidKey: String,

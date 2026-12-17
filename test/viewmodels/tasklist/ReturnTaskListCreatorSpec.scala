@@ -206,18 +206,18 @@ class ReturnTaskListCreatorSpec extends SpecBase {
         }
 
         AlcoholRegime.values.foreach { regime =>
-          s"the subtask for ${regime.entryName} must be found and not be started" in {
+          s"the subtask for ${regime.toString} must be found and not be started" in {
             val maybeTask = result.taskList.items.find(
-              _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+              _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
             )
 
             maybeTask            mustBe defined
             maybeTask.get.status mustBe AlcoholDutyTaskListItemStatus.notStarted
           }
 
-          s"the subtask for ${regime.entryName} must link to the first page of the journey for that regime" in {
+          s"the subtask for ${regime.toString} must link to the first page of the journey for that regime" in {
             val maybeTask = result.taskList.items.find(
-              _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+              _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
             )
 
             val firstPageWithinRegimeUrl = if (regime == Wine) {
@@ -241,7 +241,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
       "and has selected a single regime to declare duty on but not started its task" -
         AlcoholRegime.values.foreach { regime =>
-          s"for ${regime.entryName}" - {
+          s"for ${regime.toString}" - {
             val declaredAlcoholDutyUserAnswer = emptyUserAnswers
               .set(DeclareAlcoholDutyQuestionPage, true)
               .success
@@ -280,18 +280,18 @@ class ReturnTaskListCreatorSpec extends SpecBase {
               )
             }
 
-            s"the sub task for ${regime.entryName} must be found and not be started" in {
+            s"the sub task for ${regime.toString} must be found and not be started" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               maybeTask            mustBe defined
               maybeTask.get.status mustBe AlcoholDutyTaskListItemStatus.notStarted
             }
 
-            s"the sub task for ${regime.entryName} must link to the first page of the journey for that regime" in {
+            s"the sub task for ${regime.toString} must link to the first page of the journey for that regime" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               val firstPageWithinRegimeUrl = if (regime == Wine) {
@@ -327,7 +327,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
             .success
             .value
 
-          s"for ${regime.entryName}" - {
+          s"for ${regime.toString}" - {
             val result = returnTaskListCreator.returnSection(declaredAlcoholDutyUserAnswerAndDeclarationForRegime)
 
             "the task's title must be correct" in {
@@ -358,18 +358,18 @@ class ReturnTaskListCreatorSpec extends SpecBase {
               )
             }
 
-            s"the sub task for ${regime.entryName} must be found and be in progress" in {
+            s"the sub task for ${regime.toString} must be found and be in progress" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               maybeTask            mustBe defined
               maybeTask.get.status mustBe AlcoholDutyTaskListItemStatus.inProgress
             }
 
-            s"the sub task for ${regime.entryName} must link to the first page of the journey for that regime" in {
+            s"the sub task for ${regime.toString} must link to the first page of the journey for that regime" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               val firstPageWithinRegimeUrl = if (regime == Wine) {
@@ -428,7 +428,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
             .success
             .value
 
-          s"for ${regime.entryName}" - {
+          s"for ${regime.toString}" - {
             val result =
               returnTaskListCreator.returnSection(declaredAlcoholDutyUserAnswerAndDeclarationAndDutyForRegime)
 
@@ -460,18 +460,18 @@ class ReturnTaskListCreatorSpec extends SpecBase {
               )
             }
 
-            s"the sub task for ${regime.entryName} must be found and be completed" in {
+            s"the sub task for ${regime.toString} must be found and be completed" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               maybeTask            mustBe defined
               maybeTask.get.status mustBe AlcoholDutyTaskListItemStatus.completed
             }
 
-            s"the sub task for ${regime.entryName} must link to the check your answers page for that regime" in {
+            s"the sub task for ${regime.toString} must link to the check your answers page for that regime" in {
               val maybeTask = result.taskList.items.find(
-                _.title.content == Text(messages(s"taskList.section.returns.${regime.entryName}"))
+                _.title.content == Text(messages(s"taskList.section.returns.${regime.toString}"))
               )
 
               maybeTask.get.href mustBe Some(
@@ -565,7 +565,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Beer must be found and be in progress" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Beer.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Beer.toString}"))
           )
 
           maybeTask            mustBe defined
@@ -574,7 +574,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Beer must link to the check your answers page for that regime" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Beer.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Beer.toString}"))
           )
 
           maybeTask.get.href mustBe Some(
@@ -584,7 +584,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Cider must be found and be completed" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Cider.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Cider.toString}"))
           )
 
           maybeTask            mustBe defined
@@ -593,7 +593,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Cider must link to the check your answers page for that regime" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Cider.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Cider.toString}"))
           )
 
           maybeTask.get.href mustBe Some(
@@ -708,7 +708,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Beer must be found and be completed" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Beer.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Beer.toString}"))
           )
 
           maybeTask            mustBe defined
@@ -717,7 +717,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Beer must link to the check your answers page for that regime" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Beer.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Beer.toString}"))
           )
 
           maybeTask.get.href mustBe Some(
@@ -727,7 +727,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Cider must be found and be completed" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Cider.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Cider.toString}"))
           )
 
           maybeTask            mustBe defined
@@ -736,7 +736,7 @@ class ReturnTaskListCreatorSpec extends SpecBase {
 
         "the sub task for Cider must link to the check your answers page for that regime" in {
           val maybeTask = result.taskList.items.find(
-            _.title.content == Text(messages(s"taskList.section.returns.${Cider.entryName}"))
+            _.title.content == Text(messages(s"taskList.section.returns.${Cider.toString}"))
           )
 
           maybeTask.get.href mustBe Some(

@@ -26,6 +26,6 @@ class AdjustmentTypeFormProvider @Inject() extends Mappings {
 
   def apply(): Form[AdjustmentType] =
     Form(
-      "adjustment-type-value" -> enumerable[AdjustmentType]("adjustmentType.error.required")
+      "adjustment-type-value" -> enumerable[AdjustmentType](AdjustmentType.values, "adjustmentType.error.required")
     )
 }

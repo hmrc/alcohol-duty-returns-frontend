@@ -26,7 +26,7 @@ import models.SpiritType
 class SpiritTypeFormProvider @Inject() extends Mappings {
   def apply(): Form[Set[SpiritType]] =
     Form(
-      "value" -> set(enumerable[SpiritType]("spiritType.error.required"))
+      "value" -> set(enumerable[SpiritType](SpiritType.values, "spiritType.error.required"))
         .verifying(nonEmptySet("spiritType.error.required"))
     )
 }

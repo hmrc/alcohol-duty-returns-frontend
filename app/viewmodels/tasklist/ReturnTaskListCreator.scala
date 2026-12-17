@@ -49,7 +49,7 @@ class ReturnTaskListCreator @Inject() {
     val mainTaskListItem = declareQuestionAnswer match {
       case Some(_) =>
         TaskListItem(
-          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.name}.needToDeclare"))),
+          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.toString}.needToDeclare"))),
           hint = if (section == AdjustmentSection) None else addHints(section),
           status = AlcoholDutyTaskListItemStatus.completed,
           href = Some(declarationController(CheckMode))
@@ -57,7 +57,7 @@ class ReturnTaskListCreator @Inject() {
       case None    =>
         TaskListItem(
           title = TaskListItemTitle(
-            content = Text(messages(s"taskList.section.${section.name}.needToDeclare"))
+            content = Text(messages(s"taskList.section.${section.toString}.needToDeclare"))
           ),
           hint = addHints(section),
           status = AlcoholDutyTaskListItemStatus.notStarted,
@@ -71,8 +71,8 @@ class ReturnTaskListCreator @Inject() {
       .getOrElse(Seq.empty)
 
     Section(
-      title = messages(s"taskList.section.${section.name}.heading"),
-      taskList = TaskList(items = mainTaskListItem +: additionalTasks, idPrefix = section.name),
+      title = messages(s"taskList.section.${section.toString}.heading"),
+      taskList = TaskList(items = mainTaskListItem +: additionalTasks, idPrefix = section.toString),
       statusCompleted = AlcoholDutyTaskListItemStatus.completed
     )
   }
@@ -83,11 +83,11 @@ class ReturnTaskListCreator @Inject() {
     section match {
       case SpiritsSection    =>
         Some(
-          Hint(content = Text(messages(s"taskList.section.${section.name}.hint")))
+          Hint(content = Text(messages(s"taskList.section.${section.toString}.hint")))
         )
       case AdjustmentSection =>
         Some(
-          Hint(content = Text(messages(s"taskList.section.${section.name}.hint")))
+          Hint(content = Text(messages(s"taskList.section.${section.toString}.hint")))
         )
       case _                 => None
     }
@@ -102,19 +102,19 @@ class ReturnTaskListCreator @Inject() {
     getDeclarationState() match {
       case NotStarted =>
         TaskListItem(
-          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.name}"))),
+          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.toString}"))),
           status = AlcoholDutyTaskListItemStatus.notStarted,
           href = Some(notStartedUrl)
         )
       case InProgress =>
         TaskListItem(
-          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.name}"))),
+          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.toString}"))),
           status = AlcoholDutyTaskListItemStatus.inProgress,
           href = Some(inProgressUrl)
         )
       case Completed  =>
         TaskListItem(
-          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.name}"))),
+          title = TaskListItemTitle(content = Text(messages(s"taskList.section.${section.toString}"))),
           status = AlcoholDutyTaskListItemStatus.completed,
           href = Some(startedOrCompleteUrl)
         )

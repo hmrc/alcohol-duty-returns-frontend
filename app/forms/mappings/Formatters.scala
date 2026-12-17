@@ -18,7 +18,6 @@ package forms.mappings
 
 import play.api.data.FormError
 import play.api.data.format.Formatter
-import models.Enumerable
 
 import scala.util.control.Exception.nonFatalCatch
 
@@ -119,16 +118,15 @@ trait Formatters {
         baseFormatter.unbind(key, value.toString)
     }
 
-  private[mappings] def enumerableFormatter[A](requiredKey: String)(implicit
-    ev: Enumerable[A]
-  ): Formatter[A] =
+  private[mappings] def enumerableFormatter[A](values: Seq[A], requiredKey: String): Formatter[A] =
     new Formatter[A] {
 
       private val baseFormatter = stringFormatter(requiredKey)
 
       override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], A] =
         baseFormatter.bind(key, data).flatMap { str =>
-          ev.withName(str)
+          values
+            .find(_.toString == str)
             .map(Right[Seq[FormError], A])
             .getOrElse(throw new IllegalArgumentException(s"Expected an enumeration value for $key"))
         }

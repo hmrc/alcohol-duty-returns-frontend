@@ -35,9 +35,7 @@ import pages.spiritsQuestions._
 import play.api.i18n.Messages
 import play.api.libs.json.Json
 import uk.gov.hmrc.alcoholdutyreturns.models.ReturnAndUserDetails
-import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
-import uk.gov.hmrc.govukfrontend.views.viewmodels.warningtext.WarningText
 import viewmodels.payments.CentralAssessmentViewModel
 import viewmodels.returns.ReturnSubmittedViewModel
 import viewmodels.{DateTimeHelper, ReturnPeriodViewModel, ReturnPeriodViewModelFactory}
@@ -1355,7 +1353,8 @@ trait TestData extends ModelGenerators {
       Set(smallProducerReliefRateBand2, draughtAndSmallProducerReliefRateBand2).map(changeRegimeInRateBand(_, regime))
 
     def missingRateBandDescriptions(regime: AlcoholRegime): Seq[HtmlContent] = {
-      val regimeWord = if (regime == OtherFermentedProduct) "other fermented products" else regime.entryName.toLowerCase
+      val regimeWord =
+        if (regime == OtherFermentedProduct) "other fermented products" else regime.toString.toLowerCase()
       Seq(
         HtmlContent(s"Non-draught $regimeWord between 6% and 8% ABV (tax type code 127 SPR)"),
         HtmlContent(s"Draught $regimeWord between 1% and 3% ABV (tax type code 128 SPR)")

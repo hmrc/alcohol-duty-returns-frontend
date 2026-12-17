@@ -57,7 +57,7 @@ class SpoiltAlcoholicProductTypeHelper @Inject() (
 
   private def radioOptions(regimes: AlcoholRegimes)(implicit messages: Messages): Seq[RadioItem] =
     regimesInViewOrder(regimes).map { regime =>
-      val regimeName = regime.entryName
+      val regimeName = regime.toString
 
       RadioItem(
         content = Text(messages(regime.regimeMessageKey).capitalize),

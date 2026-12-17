@@ -40,7 +40,7 @@ object RateBandDescription {
     abvRangesFromRateBand(rateBand, maybeByRegime).toList match {
       case Nil                        =>
         throw new IllegalArgumentException(
-          s"No ranges found for tax code $taxTypeCode regime ${maybeByRegime.map(_.entryName).getOrElse("None")}"
+          s"No ranges found for tax code $taxTypeCode regime ${maybeByRegime.map(_.toString).getOrElse("None")}"
         )
       case List(abvRange)             =>
         singleIntervalText(
@@ -61,7 +61,7 @@ object RateBandDescription {
         )
       case _                          =>
         throw new IllegalArgumentException(
-          s"Only 2 ranges supported at present, more found for tax code $taxTypeCode regime ${maybeByRegime.map(_.entryName).getOrElse("None")}"
+          s"Only 2 ranges supported at present, more found for tax code $taxTypeCode regime ${maybeByRegime.map(_.toString).getOrElse("None")}"
         )
     }
   }

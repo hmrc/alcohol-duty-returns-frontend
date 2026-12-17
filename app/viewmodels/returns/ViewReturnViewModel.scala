@@ -191,7 +191,9 @@ class ViewReturnViewModel @Inject() (appConfig: FrontendAppConfig) {
       val taxType                 = returnAdjustmentsRow.taxType
       val (description, dutyRate) = if (returnAdjustmentsRow.adjustmentTypeKey.equals(ReturnAdjustments.spoiltKey)) {
         (
-          appConfig.getRegimeNameByTaxTypeCode(taxType).flatMap(AlcoholRegime.withNameOption) match {
+          appConfig
+            .getRegimeNameByTaxTypeCode(taxType)
+            .flatMap(name => AlcoholRegime.values.find(_.toString == name)) match {
             case Some(regime) => messages(regime.regimeMessageKey).capitalize
             case _            => taxType
           },

@@ -16,15 +16,23 @@
 
 package models.audit
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait AuditType extends EnumEntry
+enum AuditType:
+  case ContinueReturn, PaymentStarted, ReturnStarted, ReturnSubmitted
 
-object AuditType extends Enum[AuditType] {
-  val values = findValues
+object AuditType {
+  given Format[AuditType] = new Format[AuditType] {
+    def reads(json: JsValue): JsResult[AuditType] = json match {
+      case JsString("ContinueReturn")  => JsSuccess(ContinueReturn)
+      case JsString("PaymentStarted")  => JsSuccess(PaymentStarted)
+      case JsString("ReturnStarted")   => JsSuccess(ReturnStarted)
+      case JsString("ReturnSubmitted") => JsSuccess(ReturnSubmitted)
+      case s                           => JsError(s"$s is an invalid AuditType")
+    }
 
-  case object ContinueReturn extends AuditType
-  case object PaymentStarted extends AuditType
-  case object ReturnStarted extends AuditType
-  case object ReturnSubmitted extends AuditType
+    def writes(auditType: AuditType): JsValue = JsString(
+      auditType.toString
+    )
+  }
 }
